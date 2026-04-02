@@ -1,0 +1,110 @@
+<div class="claims-page">
+  <div class="page-header">
+    <div>
+      <h1>Claims</h1>
+      <p>Track and submit insurance claims</p>
+    </div>
+    <button class="btn btn-primary" (click)="toggleForm()">
+      @if (showNewClaimForm) {
+        Cancel
+      } @else {
+        + New Claim
+      }
+    </button>
+  </div>
+
+  <!-- New Claim Form (Reactive) -->
+  @if (showNewClaimForm) {
+    <div class="card new-claim-form">
+      <h3>Submit a New Claim</h3>
+      <form [formGroup]="claimForm" (ngSubmit)="submitClaim()">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Policy</label>
+            <select formControlName="policyId">
+              <option value="">Select a policy</option>
+              @for (policy of policies; track policy.id) {
+                <option [value]="policy.id">{{ policy.name }} ({{ policy.policyNumber }})</option>
+              }
+            </select>
+            @if (getError('policyId')) {
+              <span class="error-text">{{ getError('policyId') }}</span>
+            }
+          </div>
+          <div class="form-group">
+            <label>Claim Amount</label>
+            <input type="number" formControlName="amount" placeholder="0.00" step="0.01">
+            @if (getError('amount')) {
+              <span class="error-text">{{ getError('amount') }}</span>
+            }
+          </div>
+          <div class="form-group full-width">
+            <label>Description</label>
+            <textarea formControlName="description" rows="3" placeholder="Describe the incident in detail (min. 10 characters)..."></textarea>
+            @if (getError('description')) {
+              <span class="error-text">{{ getError('description') }}</span>
+            }
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-outline" (click)="toggleForm()">Cancel</button>
+          <button type="submit" class="btn btn-primary">
+            Submit Claim
+          </button>
+        </div>
+      </form>
+    </div>
+  }
+
+  <!-- Claims List -->
+  <div class="claims-list">
+    @for (claim of claims; track claim.id) {
+      <div class="claim-card card">
+        <div class="claim-header">
+          <div class="claim-type-badge" [ngClass]="claim.policyType">
+            {{ claim.policyType | titlecase }}
+          </div>
+          <span class="claim-number">{{ claim.claimNumber }}</span>
+          <span class="badge" [ngClass]="claim.status">{{ getStatusLabel(claim.status) }}</span>
+        </div>
+
+        <p class="claim-description">{{ claim.description }}</p>
+
+        <div class="claim-meta">
+          <div class="claim-meta-item">
+            <span class="meta-label">Submitted</span>
+            <span class="meta-value">{{ claim.dateSubmitted | date:'d MMM yyyy' }}</span>
+          </div>
+          @if (claim.dateResolved) {
+            <div class="claim-meta-item">
+              <span class="meta-label">Resolved</span>
+              <span class="meta-value">{{ claim.dateResolved | date:'d MMM yyyy' }}</span>
+            </div>
+          }
+          <div class="claim-meta-item">
+            <span class="meta-label">Amount</span>
+            <span class="meta-value amount">{{ claim.amount | eurCurrency }}</span>
+          </div>
+          <div class="claim-meta-item">
+            <span class="meta-label">Documents</span>
+            <span class="meta-value">{{ claim.documents.length }} file(s)</span>
+          </div>
+        </div>
+
+        @if (claim.documents.length > 0) {
+          <div class="claim-documents">
+            @for (doc of claim.documents; track doc) {
+              <span class="doc-chip">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                </svg>
+                {{ doc }}
+              </span>
+            }
+          </div>
+        }
+      </div>
+    }
+  </div>
+</div>

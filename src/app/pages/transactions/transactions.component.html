@@ -1,0 +1,97 @@
+<div class="transactions-page">
+  <div class="page-header">
+    <h1>Transactions</h1>
+    <p>View and filter your transaction history</p>
+  </div>
+
+  <!-- Totals -->
+  <div class="totals-row">
+    <div class="total-card card income">
+      <span class="total-label">Total Income</span>
+      <span class="total-value">{{ totalIncome | eurCurrency }}</span>
+    </div>
+    <div class="total-card card expenses">
+      <span class="total-label">Total Expenses</span>
+      <span class="total-value">{{ totalExpenses | eurCurrency }}</span>
+    </div>
+    <div class="total-card card net">
+      <span class="total-label">Net</span>
+      <span class="total-value" [class.positive]="totalIncome - totalExpenses > 0">
+        {{ totalIncome - totalExpenses | eurCurrency: true }}
+      </span>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="filters card">
+    <div class="filters-row">
+      <div class="filter-group">
+        <input type="text" placeholder="Search transactions..."
+               [(ngModel)]="searchQuery" (input)="applyFilters()">
+      </div>
+      <div class="filter-group">
+        <select [(ngModel)]="selectedAccount" (change)="applyFilters()">
+          <option value="">All Accounts</option>
+          @for (acc of accounts; track acc.id) {
+            <option [value]="acc.id">{{ acc.name }}</option>
+          }
+        </select>
+      </div>
+      <div class="filter-group">
+        <select [(ngModel)]="selectedCategory" (change)="applyFilters()">
+          <option value="">All Categories</option>
+          @for (cat of categories; track cat) {
+            <option [value]="cat">{{ cat }}</option>
+          }
+        </select>
+      </div>
+      <div class="filter-group">
+        <select [(ngModel)]="selectedType" (change)="applyFilters()">
+          <option value="">All Types</option>
+          <option value="credit">Income</option>
+          <option value="debit">Expense</option>
+        </select>
+      </div>
+      <button class="btn btn-outline" (click)="clearFilters()">Clear</button>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="card">
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Description</th>
+            <th>Counterparty</th>
+            <th>Category</th>
+            <th>Status</th>
+            <th style="text-align: right">Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (tx of filteredTransactions; track tx.id) {
+            <tr>
+              <td class="tx-date">{{ tx.date | date:'d MMM yyyy' }}</td>
+              <td class="tx-desc">{{ tx.description }}</td>
+              <td class="tx-counterparty">{{ tx.counterparty }}</td>
+              <td><span class="category-badge">{{ tx.category }}</span></td>
+              <td><span class="badge" [ngClass]="tx.status">{{ tx.status }}</span></td>
+              <td class="tx-amount" [class.credit]="tx.type === 'credit'" [class.debit]="tx.type === 'debit'" style="text-align: right">
+                {{ tx.type === 'credit' ? '+' : '-' }}{{ tx.amount | eurCurrency }}
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6" class="empty-state">No transactions match your filters.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <div class="table-footer">
+      Showing {{ filteredTransactions.length }} of {{ allTransactions.length }} transactions
+    </div>
+  </div>
+</div>

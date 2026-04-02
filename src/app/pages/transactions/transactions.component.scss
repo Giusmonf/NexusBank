@@ -1,0 +1,105 @@
+.totals-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.total-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 20px;
+
+  .total-label {
+    font-size: 12px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-secondary);
+  }
+
+  .total-value {
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  &.income .total-value { color: var(--accent-success); }
+  &.expenses .total-value { color: var(--text-primary); }
+
+  .positive { color: var(--accent-success); }
+}
+
+.filters {
+  margin-bottom: 20px;
+  padding: 16px 20px;
+}
+
+.filters-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.filter-group {
+  flex: 1;
+  min-width: 160px;
+
+  input, select {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-sm);
+    font-size: 13px;
+    color: var(--text-primary);
+    background: white;
+
+    &:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+    }
+  }
+}
+
+.tx-desc { font-weight: 500; }
+.tx-counterparty { color: var(--text-secondary); font-size: 13px; }
+.tx-date { color: var(--text-secondary); font-size: 13px; white-space: nowrap; }
+
+.tx-amount {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+
+  &.credit { color: var(--accent-success); }
+  &.debit { color: var(--text-primary); }
+}
+
+.category-badge {
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  background: var(--bg-primary);
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.empty-state {
+  text-align: center;
+  color: var(--text-light);
+  padding: 32px !important;
+}
+
+.table-footer {
+  padding-top: 12px;
+  font-size: 12px;
+  color: var(--text-light);
+  border-top: 1px solid var(--border-color);
+  margin-top: 4px;
+}
+
+@media (max-width: 768px) {
+  .totals-row { grid-template-columns: 1fr; }
+  .filters-row { flex-direction: column; }
+  .filter-group { width: 100%; }
+}

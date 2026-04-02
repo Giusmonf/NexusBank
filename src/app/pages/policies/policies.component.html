@@ -1,0 +1,89 @@
+<div class="policies-page">
+  <div class="page-header">
+    <div>
+      <h1>Insurance Policies</h1>
+      <p>Manage your insurance portfolio</p>
+    </div>
+    <div class="premium-summary card">
+      <span class="premium-label">Monthly Premium Total</span>
+      <span class="premium-value">{{ totalMonthlyPremium | eurCurrency }}</span>
+    </div>
+  </div>
+
+  <div class="policies-list">
+    @for (policy of policies; track policy.id) {
+      <div class="policy-card card" [class.expanded]="expandedId === policy.id">
+        <div class="policy-main" (click)="toggleExpand(policy.id)">
+          <div class="policy-type-icon" [ngClass]="getTypeColor(policy.type)">
+            @switch (policy.type) {
+              @case ('auto') {
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
+              }
+              @case ('health') {
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+              }
+              @case ('home') {
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+              }
+              @case ('life') {
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+              }
+              @case ('travel') {
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+              }
+            }
+          </div>
+
+          <div class="policy-info">
+            <h3>{{ policy.name }}</h3>
+            <span class="policy-number">{{ policy.policyNumber }}</span>
+          </div>
+
+          <div class="policy-meta">
+            <div class="meta-item">
+              <span class="meta-label">Premium</span>
+              <span class="meta-value">{{ policy.premium | eurCurrency }}/{{ policy.premiumFrequency }}</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Coverage</span>
+              <span class="meta-value">{{ policy.coverageAmount | eurCurrency }}</span>
+            </div>
+          </div>
+
+          <span class="badge" [ngClass]="policy.status">{{ policy.status }}</span>
+
+          <svg class="expand-icon" [class.rotated]="expandedId === policy.id" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </div>
+
+        @if (expandedId === policy.id) {
+          <div class="policy-details">
+            <div class="details-grid">
+              <div class="detail-item">
+                <span class="detail-label">Beneficiary</span>
+                <span class="detail-value">{{ policy.beneficiary }}</span>
+              </div>
+              <div class="detail-item">
+                <span class="detail-label">Start Date</span>
+                <span class="detail-value">{{ policy.startDate | date:'d MMMM yyyy' }}</span>
+              </div>
+              <div class="detail-item">
+                <span class="detail-label">End Date</span>
+                <span class="detail-value">{{ policy.endDate | date:'d MMMM yyyy' }}</span>
+              </div>
+              <div class="detail-item">
+                <span class="detail-label">Type</span>
+                <span class="detail-value">{{ policy.type | titlecase }} Insurance</span>
+              </div>
+            </div>
+            <div class="detail-actions">
+              <button class="btn btn-outline">Download Policy</button>
+              <button class="btn btn-primary">File a Claim</button>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</div>

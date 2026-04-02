@@ -1,0 +1,150 @@
+<div class="transfers-page">
+  <div class="page-header">
+    <h1>New Transfer</h1>
+    <p>Send money to another account</p>
+  </div>
+
+  <div class="transfer-layout">
+    <div class="transfer-form card">
+      @if (success) {
+        <div class="success-banner">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+          </svg>
+          <div>
+            <strong>Transfer submitted successfully!</strong>
+            <span>Transaction ID: {{ lastTransactionId }}</span>
+          </div>
+        </div>
+      }
+
+      <form [formGroup]="transferForm" (ngSubmit)="submitTransfer()">
+        <div class="form-section">
+          <h3>From Account</h3>
+          <div class="form-group">
+            <label>Select Account</label>
+            <select formControlName="fromAccountId">
+              <option value="">Choose an account</option>
+              @for (acc of accounts; track acc.id) {
+                <option [value]="acc.id">{{ acc.name }} — {{ acc.balance | eurCurrency }}</option>
+              }
+            </select>
+            @if (getError('fromAccountId')) {
+              <span class="error-text">{{ getError('fromAccountId') }}</span>
+            }
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h3>Beneficiary Details</h3>
+          <div class="form-group">
+            <label>Beneficiary Name</label>
+            <input type="text" formControlName="beneficiaryName" placeholder="Full name of the recipient">
+            @if (getError('beneficiaryName')) {
+              <span class="error-text">{{ getError('beneficiaryName') }}</span>
+            }
+          </div>
+          <div class="form-group">
+            <label>IBAN</label>
+            <input type="text" formControlName="toIban" placeholder="IT60X0542811101000000123456"
+                   style="font-family: monospace;">
+            @if (getError('toIban')) {
+              <span class="error-text">{{ getError('toIban') }}</span>
+            }
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h3>Transfer Details</h3>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Amount</label>
+              <input type="number" formControlName="amount" placeholder="0.00" step="0.01">
+              @if (getError('amount')) {
+                <span class="error-text">{{ getError('amount') }}</span>
+              }
+            </div>
+            <div class="form-group">
+              <label>Currency</label>
+              <select formControlName="currency">
+                <option value="EUR">EUR</option>
+                <option value="USD">USD</option>
+                <option value="GBP">GBP</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Payment Reference</label>
+            <input type="text" formControlName="description" placeholder="What's this transfer for?">
+            @if (getError('description')) {
+              <span class="error-text">{{ getError('description') }}</span>
+            }
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary submit-btn"
+                [disabled]="submitting">
+          @if (submitting) {
+            <span class="spinner"></span>
+            Processing...
+          } @else {
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="22" y1="2" x2="11" y2="13"></line>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+            </svg>
+            Send Transfer
+          }
+        </button>
+      </form>
+    </div>
+
+    <div class="transfer-sidebar">
+      <div class="card info-card">
+        <h3>Transfer Limits</h3>
+        <div class="info-row">
+          <span>Single Transfer</span>
+          <strong>50.000,00 EUR</strong>
+        </div>
+        <div class="info-row">
+          <span>Daily Limit</span>
+          <strong>100.000,00 EUR</strong>
+        </div>
+        <div class="info-row">
+          <span>Processing Time</span>
+          <strong>1-2 Business Days</strong>
+        </div>
+      </div>
+
+      @if (selectedAccount) {
+        <div class="card info-card">
+          <h3>Selected Account</h3>
+          <div class="selected-account-info">
+            <div class="info-row">
+              <span>Account</span>
+              <strong>{{ selectedAccount.name }}</strong>
+            </div>
+            <div class="info-row">
+              <span>Available Balance</span>
+              <strong class="balance">{{ selectedAccount.balance | eurCurrency }}</strong>
+            </div>
+            <div class="info-row">
+              <span>IBAN</span>
+              <strong class="iban">{{ selectedAccount.iban }}</strong>
+            </div>
+          </div>
+        </div>
+      }
+
+      <div class="card info-card security-card">
+        <div class="security-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          </svg>
+        </div>
+        <h4>Secure Transfer</h4>
+        <p>All transfers are protected with 256-bit encryption and two-factor authentication.</p>
+      </div>
+    </div>
+  </div>
+</div>

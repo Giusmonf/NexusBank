@@ -1,0 +1,130 @@
+<div class="dashboard">
+  <div class="page-header">
+    <h1>Dashboard</h1>
+    <p>Welcome back. Here's your financial overview.</p>
+  </div>
+
+  <!-- Summary Cards -->
+  <div class="summary-grid">
+    <div class="summary-card card">
+      <div class="summary-icon blue">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"></path><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"></path><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"></path></svg>
+      </div>
+      <div class="summary-content">
+        <span class="summary-label">Total Balance</span>
+        <span class="summary-value">{{ totalBalance | eurCurrency }}</span>
+      </div>
+    </div>
+
+    <div class="summary-card card">
+      <div class="summary-icon green">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>
+      </div>
+      <div class="summary-content">
+        <span class="summary-label">Monthly Income</span>
+        <span class="summary-value">{{ monthlyIncome | eurCurrency }}</span>
+      </div>
+    </div>
+
+    <div class="summary-card card">
+      <div class="summary-icon orange">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"></polyline><polyline points="17 18 23 18 23 12"></polyline></svg>
+      </div>
+      <div class="summary-content">
+        <span class="summary-label">Monthly Expenses</span>
+        <span class="summary-value">{{ monthlyExpenses | eurCurrency }}</span>
+      </div>
+    </div>
+
+    <div class="summary-card card">
+      <div class="summary-icon purple">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+      </div>
+      <div class="summary-content">
+        <span class="summary-label">Active Policies</span>
+        <span class="summary-value">{{ activePolicies }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chart + Accounts -->
+  <div class="main-grid">
+    <div class="chart-section">
+      @if (!loading) {
+        <app-chart-card [data]="monthlyData" title="Income vs Expenses"></app-chart-card>
+      }
+    </div>
+
+    <div class="accounts-section card">
+      <div class="section-header">
+        <h3>Accounts</h3>
+        <a routerLink="/accounts" class="view-all">View all</a>
+      </div>
+      <div class="accounts-list">
+        @for (account of accounts; track account.id) {
+          <div class="account-item">
+            <div class="account-icon" [ngClass]="account.type">
+              @switch (account.type) {
+                @case ('checking') {
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"></path><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"></path></svg>
+                }
+                @case ('savings') {
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>
+                }
+                @case ('investment') {
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline></svg>
+                }
+                @case ('credit') {
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>
+                }
+              }
+            </div>
+            <div class="account-info">
+              <span class="account-name">{{ account.name }}</span>
+              <span class="account-type">{{ account.type | titlecase }}</span>
+            </div>
+            <span class="account-balance" [class.negative]="account.balance < 0">
+              {{ account.balance | eurCurrency }}
+            </span>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Transactions -->
+  <div class="card">
+    <div class="section-header">
+      <h3>Recent Transactions</h3>
+      <a routerLink="/transactions" class="view-all">View all</a>
+    </div>
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Description</th>
+            <th>Counterparty</th>
+            <th>Category</th>
+            <th>Date</th>
+            <th>Status</th>
+            <th style="text-align: right">Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (tx of recentTransactions; track tx.id) {
+            <tr>
+              <td class="tx-desc">{{ tx.description }}</td>
+              <td class="tx-counterparty">{{ tx.counterparty }}</td>
+              <td><span class="category-badge">{{ tx.category }}</span></td>
+              <td class="tx-date">{{ tx.date | date:'d MMM yyyy' }}</td>
+              <td><span class="badge" [ngClass]="tx.status">{{ tx.status }}</span></td>
+              <td class="tx-amount" [class.credit]="tx.type === 'credit'" [class.debit]="tx.type === 'debit'" style="text-align: right">
+                {{ tx.type === 'credit' ? '+' : '-' }}{{ tx.amount | eurCurrency }}
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
